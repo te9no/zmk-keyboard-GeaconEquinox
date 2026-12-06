@@ -6,19 +6,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class EquinoxConfigTest(unittest.TestCase):
-    def test_jis_trackball_rotation_before_pointer_and_scroll_processing(self):
-        text = (ROOT / 'snippets/equinox-jis/equinox-jis.overlay').read_text()
-        override = text.split('#if defined(EQUINOX_HAS_DIAL)')[1]
+    def test_shared_trackball_rotation_before_pointer_and_scroll_processing(self):
         left = (ROOT / 'boards/shields/GeaconEquinox/geacon_equinox_left.overlay').read_text()
-        right = (ROOT / 'boards/shields/GeaconEquinox/geacon_equinox_right.overlay').read_text()
-        self.assertIn('#define EQUINOX_HAS_DIAL 1', left)
-        self.assertNotIn('#define EQUINOX_HAS_DIAL', right)
-        rotation = '(INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)'
-        self.assertEqual(override.count(rotation), 3)
-        self.assertEqual(override.count('&mouse_runtime_input_processor'), 2)
-        self.assertIn('&zip_xy_to_scroll_mapper>, <&scroll_runtime_input_processor>', override)
-        # Observed US-transformed output: up -> left, right -> up.
-        # Undo the existing X inversion to recover raw input, then apply JIS.
+        axes = '(INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)'
+        self.assertIn(f'#define EQUINOX_TB_AXES {axes}', left)
+        self.assertEqual(left.count('<&zip_xy_transform EQUINOX_TB_AXES>, <&mouse_runtime_input_processor>'), 2)
+        self.assertRegex(left, r'EQUINOX_TB_AXES>,\s*<&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,\s*<&zip_xy_to_scroll_mapper>, <&scroll_runtime_input_processor>')
+        for layout in ('us', 'jis'):
+            snippet = ROOT / f'snippets/equinox-{layout}/equinox-{layout}.overlay'
+            self.assertNotIn('right_tb_listener', snippet.read_text())
+        # Convert the former US output back to raw sensor axes and check all directions.
         for observed, expected in [((-1, 0), (0, -1)), ((0, -1), (1, 0)),
                                    ((1, 0), (0, 1)), ((0, 1), (-1, 0))]:
             raw_x, raw_y = -observed[0], observed[1]
@@ -130,12 +127,10 @@ class EquinoxConfigTest(unittest.TestCase):
         overlay = (shield / 'geacon_equinox_left.overlay').read_text()
         self.assertNotIn('pat_listener', overlay)
         self.assertIn('device = <&right_tb_split>', overlay)
-        self.assertEqual(overlay.count('INPUT_TRANSFORM_X_INVERT'), 3)
         self.assertLess(overlay.index('pointer {'), overlay.index('scroll {'))
         self.assertIn('layers = <3>;', overlay)
         self.assertIn('layers = <1>;', overlay)
         self.assertNotIn('layers = <1 3>;', overlay)
-        self.assertEqual(overlay.count('INPUT_TRANSFORM_Y_INVERT'), 1)
         scroll = re.search(r'scroll\s*\{([^}]+)', overlay).group(1)
         self.assertIn('INPUT_TRANSFORM_Y_INVERT', scroll)
         self.assertLess(scroll.index('INPUT_TRANSFORM_Y_INVERT'), scroll.index('zip_xy_to_scroll_mapper'))

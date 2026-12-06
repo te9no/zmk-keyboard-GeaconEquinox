@@ -4,6 +4,8 @@
 /* Preserve the previous scroll gain; Studio may tune this independently. */
 &scroll_runtime_input_processor { scale-divisor = <1>; };
 #define EQUINOX_HAS_DIAL 1
+/* Map the right sensor axes to screen coordinates before pointer or scroll processing. */
+#define EQUINOX_TB_AXES (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)
 / {
     chosen {
         /delete-property/ zephyr,uart-mcumgr;
@@ -13,15 +15,14 @@
     right_tb_listener {
         compatible = "zmk,input-listener";
         device = <&right_tb_split>;
-        /* Previous Y inversion + PCB rotation by 180 degrees = X inversion. */
-        input-processors = <&zip_xy_transform INPUT_TRANSFORM_X_INVERT>, <&mouse_runtime_input_processor>;
+        input-processors = <&zip_xy_transform EQUINOX_TB_AXES>, <&mouse_runtime_input_processor>;
         pointer {
             layers = <3>;
-            input-processors = <&zip_xy_transform INPUT_TRANSFORM_X_INVERT>, <&mouse_runtime_input_processor>;
+            input-processors = <&zip_xy_transform EQUINOX_TB_AXES>, <&mouse_runtime_input_processor>;
         };
         scroll {
             layers = <1>;
-            input-processors = <&zip_xy_transform INPUT_TRANSFORM_X_INVERT>,
+            input-processors = <&zip_xy_transform EQUINOX_TB_AXES>,
                                <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
                                <&zip_xy_to_scroll_mapper>, <&scroll_runtime_input_processor>;
         };
