@@ -7,6 +7,10 @@ manifest:
     - name: te9no
       url-base: https://github.com/te9no
   projects:
+    - name: zmk-feature-zeroshift
+      remote: te9no
+      revision: 12d4cbb2538bc575bc4d17fd7b31e3e732b81c7f
+      path: modules/zmk-feature-zeroshift
     - name: zmk-feature-watchdog
       remote: cormoran
       revision: 84ad14c6c3645dc40b23f45d08ab45418655f912

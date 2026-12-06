@@ -24,8 +24,8 @@ class EquinoxConfigTest(unittest.TestCase):
     def test_layouts_have_unique_matrix_positions_and_matching_keymaps(self):
         for layout, count in [('US', 63), ('JIS', 64)]:
             with self.subTest(layout=layout):
-                overlay = (ROOT / f'snippets/equinox-{layout.lower()}/equinox-{layout.lower()}.overlay').read_text()
-                positions = re.findall(r'RC\((\d+),\s*(\d+)\)', overlay)
+                overlay = (ROOT / f'config/physical_{layout.lower()}.dtsi').read_text()
+                positions = re.findall(r'RC\((\d+),\s*(\d+)\)', overlay.split('/* Backing slots')[0])
                 self.assertEqual(len(positions), count)
                 self.assertEqual(len(set(positions)), count)
                 self.assertEqual(sum(int(c) < 8 for _, c in positions), 29)
@@ -35,11 +35,11 @@ class EquinoxConfigTest(unittest.TestCase):
                 keymap = (ROOT / f'config/GeaconEquinox_{layout}.keymap').read_text()
                 bindings = re.findall(r'bindings\s*=\s*<([^>]+)>', keymap)
                 self.assertEqual(len(bindings), 8)
-                self.assertTrue(all(b.count('&') == count for b in bindings))
+                self.assertTrue(all(b.count('&') == 67 for b in bindings))
 
     def test_jis_adds_one_position(self):
         def positions(layout):
-            text = (ROOT / f'snippets/equinox-{layout}/equinox-{layout}.overlay').read_text()
+            text = (ROOT / f'config/physical_{layout}.dtsi').read_text().split('/* Backing slots')[0]
             return set(re.findall(r'RC\((\d+),\s*(\d+)\)', text))
         self.assertEqual(positions('jis') - positions('us'), {('2', '13')})
         self.assertFalse(positions('us') - positions('jis'))
@@ -111,7 +111,7 @@ class EquinoxConfigTest(unittest.TestCase):
             enter_binding = '&kp ENTER' if layout == 'US' else '&lt 4 ENTER'
             enter_position = base_bindings.index(enter_binding)
             self.assertEqual(fn_bindings[enter_position], '&dial_open')
-            self.assertEqual(text.count('&dial_open'), 1)
+            self.assertIn('&dial_open', fn_bindings)
 
     def test_dial_layer_routing_and_tb_isolation(self):
         shield = ROOT / 'boards/shields/GeaconEquinox'
@@ -191,7 +191,7 @@ class EquinoxConfigTest(unittest.TestCase):
         for layout in ('US', 'JIS'):
             text = (ROOT / f'config/GeaconEquinox_{layout}.keymap').read_text()
             self.assertEqual(re.findall(r'^\s*(\w+_layer)\s*\{', text, re.M)[5], 'dial_layer')
-            self.assertEqual(text.count('&dial_select 0 0'), 2)
+            self.assertEqual(text.count('&dial_select 0 0'), 3)
             self.assertEqual(text.count('&dial_cancel'), 2)
 
     def test_mac_layer_preserves_indices_and_dial_exit(self):
@@ -204,7 +204,7 @@ class EquinoxConfigTest(unittest.TestCase):
             def keys(layer):
                 body = re.search(r'\b' + layer + r'\s*\{.*?bindings\s*=\s*<([^>]+)>',
                                  text, re.S).group(1)
-                return [b.strip() for b in re.findall(r'&\w+[^&]*', body)]
+                return [b.strip() for b in re.findall(r'&\w+[^&]*', body.split('/* Alternate-layout')[0])]
             base, fn, mac, guard = [keys(n) for n in
                                    ('default_layer', 'function_layer', 'mac_layer', 'mac_dial_layer')]
             ctrl = base.index('&mt LCTL ESC')

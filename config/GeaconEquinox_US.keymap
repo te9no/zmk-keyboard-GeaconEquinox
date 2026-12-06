@@ -42,7 +42,9 @@
 			&lt 4 CAPS     &kp A     &kp S      &kp D      &kp F      &kp G        &kp H     &kp J      &kp K      &kp L      &kp SEMI  &kp SQT                   &kp ENTER
 			&kp LSHFT      &kp Z     &kp X      &kp C      &kp V      &kp B        &kp N     &kp M      &kp COMMA  &kp DOT    &kp FSLH  &kp RSHFT                 &lt 3 UP
 			&mt LCTL ESC   &kp LGUI  &kp LALT   &kp SPACE  &lt 1 SPACE             &lt 1 SPACE                                                           &kp LEFT &kp DOWN &kp RIGHT
-			>;
+            /* Alternate-layout bindings */
+            &kp INT3   &lt 4 ENTER   &kp BSLH   &kp INT1
+            >;
 		};
 
 		function_layer {
@@ -53,7 +55,9 @@
 			&trans        &kp LEFT   &kp DOWN   &kp RIGHT  &kp END    &trans       &trans    &trans     &trans     &trans     &trans    &trans                     &dial_open
 			&trans        &kp BKSP   &kp DEL    &trans     &trans     &trans       &trans    &trans     &trans     &trans     &trans    &trans                     &trans
 			&trans        &trans     &kp LALT   &dial_enter 0 ENTER  &kp ENTER               &kp ENTER                                                              &trans   &trans   &trans
-			>;
+            /* Alternate-layout bindings */
+            &trans   &dial_open   &trans   &trans
+            >;
 		};
 
 		mouse_layer {
@@ -64,7 +68,9 @@
 			&trans        &trans     &trans     &trans     &trans     &trans       &trans    &trans     &trans     &trans     &trans    &trans                     &trans
 			&trans        &trans     &trans     &trans     &trans     &trans       &trans    &trans     &trans     &mkp MB1   &mkp MB3  &mkp MB2                   &trans
 			&trans        &trans     &trans                &trans     &trans       &trans                                                                 &trans   &trans   &trans
-			>;
+            /* Alternate-layout bindings */
+            &trans   &trans   &trans   &mkp MB2
+            >;
 		};
 
 		scroll_layer {
@@ -75,7 +81,9 @@
 			&trans        &trans     &trans     &trans     &trans     &trans       &trans    &trans     &trans     &trans     &trans    &trans                     &trans
 			&trans        &trans     &trans     &trans     &trans     &trans       &trans    &trans     &trans     &mkp MB1   &mkp MB3  &mkp MB2                   &trans
 			&trans        &trans     &trans                &trans     &trans       &trans                                                                 &trans   &trans   &trans
-			>;
+            /* Alternate-layout bindings */
+            &trans   &trans   &trans   &mkp MB2
+            >;
 		};
 
 		bt_layer {
@@ -86,7 +94,9 @@
 			&trans         &trans       &trans       &trans       &trans       &trans        &trans   &trans   &trans   &trans   &trans  &trans                    &trans
 			&trans         &trans       &trans       &trans       &trans       &trans        &trans   &trans   &trans   &trans   &trans  &trans                    &trans
 			&trans         &trans       &trans       &trans       &trans                     &trans                                                       &trans   &trans   &trans
-			>;
+            /* Alternate-layout bindings */
+            &trans   &trans   &trans   &trans
+            >;
 		};
 	};
 };
@@ -101,6 +111,8 @@
                 &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &dial_select 0 0
                 &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
                 &dial_cancel &trans &trans &dial_select 0 0 &trans &trans &trans &trans &trans
+            /* Alternate-layout bindings */
+            &trans   &dial_select 0 0   &trans   &trans
             >;
         };
     };
@@ -117,6 +129,8 @@
                 &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
                 &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
                 &mt LGUI ESC &kp LCTL &trans &trans &trans &trans &trans &trans &trans
+            /* Alternate-layout bindings */
+            &trans   &trans   &trans   &trans
             >;
         };
 
@@ -129,6 +143,8 @@
                 &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
                 &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
                 &dial_cancel &trans &trans &trans &trans &trans &trans &trans &trans
+            /* Alternate-layout bindings */
+            &trans   &trans   &trans   &trans
             >;
         };
     };

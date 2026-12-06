@@ -75,3 +75,12 @@ if(CONFIG_PMW3610)
   endif()
   set_property(TARGET app PROPERTY SOURCES ${equinox_app_sources})
 endif()
+
+if(CONFIG_ZMK_ZEROSHIFT AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  target_sources(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/physical_layout_profile.c)
+  # Route the pinned Studio selection persistence API to the single ZeroShift
+  # record. Selection, layout enumeration and split synchronization stay in ZMK.
+  foreach(operation save_selected revert_selected check_unsaved_selection)
+    zephyr_link_libraries(-Wl,--wrap=zmk_physical_layouts_${operation})
+  endforeach()
+endif()

@@ -1,1 +1,2 @@
-&default_transform { col-offset = <8>; };
+&transform_us { col-offset = <8>; };
+&transform_jis { col-offset = <8>; };
