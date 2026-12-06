@@ -46,16 +46,17 @@ int zeroshift_start_mode(size_t slot, uint8_t mode) {
     return zmk_physical_layouts_select(idx);
 }
 
-static int saved_index(void) {
-    struct zeroshift_state profile;
-    int rc = zeroshift_profile(NULL, &profile);
-    return rc < 0 ? rc : layout_index(profile.saved[0]);
-}
+/* Studio previews immediately, while a ZeroShift write stages the next boot.
+ * A keymap-only Studio save must preserve a pending ZeroShift selection. */
+static int studio_baseline = -1;
 
 int __wrap_zmk_physical_layouts_save_selected(void) {
     int selected = zmk_physical_layouts_get_selected();
     if (selected < 0) {
         return selected;
+    }
+    if (selected == studio_baseline) {
+        return 0;
     }
     uint8_t mode;
     if (selected == layout_index(USE_US)) {
@@ -66,24 +67,25 @@ int __wrap_zmk_physical_layouts_save_selected(void) {
         return -EINVAL;
     }
     struct zeroshift_state profile;
-    return zeroshift_profile(&mode, &profile);
+    int rc = zeroshift_profile(&mode, &profile);
+    if (!rc) {
+        studio_baseline = selected;
+    }
+    return rc;
 }
 
 int __wrap_zmk_physical_layouts_check_unsaved_selection(void) {
-    int idx = saved_index();
-    return idx < 0 ? idx : idx != zmk_physical_layouts_get_selected();
+    return studio_baseline < 0 ? -EAGAIN : studio_baseline != zmk_physical_layouts_get_selected();
 }
 
 int __wrap_zmk_physical_layouts_revert_selected(void) {
-    int idx = saved_index();
-    return idx < 0 ? idx : zmk_physical_layouts_select(idx);
+    return studio_baseline < 0 ? -EAGAIN : zmk_physical_layouts_select(studio_baseline);
 }
 
 /* A single-layout firmware could persist index 0 irrespective of US/JIS.
  * On first upgrade, use the image default once all legacy settings are loaded. */
 static int restore_default_on_first_boot(void) {
-    static bool initialized;
-    if (initialized) {
+    if (studio_baseline >= 0) {
         return 0;
     }
     struct zeroshift_state profile;
@@ -91,7 +93,9 @@ static int restore_default_on_first_boot(void) {
     if (!rc && !profile.saved[0]) {
         rc = zeroshift_start_mode(0, USE_IMAGE_DEFAULT);
     }
-    initialized = rc == 0;
+    if (!rc) {
+        studio_baseline = zmk_physical_layouts_get_selected();
+    }
     return rc;
 }
 SETTINGS_STATIC_HANDLER_DEFINE_WITH_CPRIO(equinox_layout, "equinox-layout", NULL, NULL,
@@ -106,5 +110,15 @@ const char zeroshift_studio_descriptor[] =
 
 int zeroshift_studio_profile(bool right, const uint8_t *requested, struct zeroshift_state *state) {
     ARG_UNUSED(right);
-    return zeroshift_profile(requested, state);
+    int rc = zeroshift_profile(requested, state);
+    if (!rc) {
+        int selected = zmk_physical_layouts_get_selected();
+        if (selected < 0) {
+            return selected;
+        }
+        if (selected != layout_index(state->active[0])) {
+            state->active[0] = selected == layout_index(USE_JIS) ? USE_JIS : USE_US;
+        }
+    }
+    return rc;
 }
