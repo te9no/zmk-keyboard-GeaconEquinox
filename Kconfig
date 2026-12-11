@@ -17,3 +17,5 @@ config EQUINOX_CRASH_DIAGNOSTICS
     bool "Print retained watchdog incident details without clearing them"
     depends on ZMK_WATCHDOG && (EQUINOX_PMW_DIAGNOSTICS || EQUINOX_PAT_DIAGNOSTICS)
     default n
+
+rsource "src/charlieplex-guard/Kconfig"

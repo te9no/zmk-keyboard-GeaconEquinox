@@ -84,3 +84,5 @@ if(CONFIG_ZMK_ZEROSHIFT AND CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     zephyr_link_libraries(-Wl,--wrap=zmk_physical_layouts_${operation})
   endforeach()
 endif()
+
+add_subdirectory(src/charlieplex-guard)
