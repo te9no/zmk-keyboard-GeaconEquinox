@@ -13,7 +13,7 @@
 | 入力デバイス | PAT9125EL・I²C | PMW3610・3-wire SPI |
 | キースキャン | 7線チャーリープレックス、29キー | 7線チャーリープレックス、US/JIS切り替え |
 | 接続 | PCへUSB / BLE | 左手へBLE |
-| 診断 | USB CDCログ・1200 baud起動トリガー設定 | USB CDCログ・1200 baud起動トリガー設定 |
+| 診断 | 1200 baud起動（通常はログ無効） | 1200 baud起動（通常はログ無効） |
 
 基板のS0〜S6に使われる拡張ピンを備えたXIAO nRF52840系を想定します。
 ソフトウェアのビルドターゲットは `xiao_ble//zmk` です。
@@ -197,7 +197,7 @@ CDCで`ready=1 init_res=0`とXYログを確認済みです。
 製品ID・MOTIONピンを表示します。追加の初期化やリセット書き込みは行いません。
 この診断出力はログキューとは別の`printk`経路を使います。
 
-左右とも専用USB CDCコンソールでDEBUGログを出力します。CentralのStudio RPC用ポートとは別です。
+診断時は左右の `cdc-touch` を `zmk-usb-logging` に置き換えると、専用USB CDCコンソールでセンサーの定期ログを出力します。CentralのStudio RPC用ポートとは別です。
 通常のログ閲覧には115200 baudを使い、1200 baudはブートローダー起動専用にしてください。
 LEDアニメーション・電源制御はZMKのDEBUG、左PAT9125はINPUTのDEBUG、
 右PMW3610と3-wire SPIはそれぞれのDEBUGレベルを有効にしています。

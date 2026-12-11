@@ -73,15 +73,15 @@ class EquinoxConfigTest(unittest.TestCase):
             self.assertIn('CONFIG_ZMK_ANIMATION=y', conf)
             self.assertIn('CONFIG_RGBLED_WIDGET=y', conf)
 
-    def test_cdc_debug_configuration(self):
+    def test_quiet_cdc(self):
+        matrix = (ROOT / 'build.yaml').read_text()
+        self.assertNotIn('zmk-usb-logging', matrix)
+        self.assertEqual(matrix.count('cdc-touch'), 2)
         conf = (ROOT / 'snippets/equinox-cdc/equinox-cdc.conf').read_text()
-        for setting in ('CONFIG_ZMK_USB_LOGGING=y', 'CONFIG_ZMK_LOG_LEVEL_DBG=y',
-                        'CONFIG_LOG_MODE_DEFERRED=y', 'CONFIG_LOG_BUFFER_SIZE=8192',
-                        'CONFIG_USB_CDC_ACM_LOG_LEVEL_OFF=y', 'CONFIG_USB_DRIVER_LOG_LEVEL_OFF=y'):
-            self.assertIn(setting, conf)
-        right = (ROOT / 'boards/shields/GeaconEquinox/geacon_equinox_right.conf').read_text()
-        self.assertIn('CONFIG_PMW3610_LOG_LEVEL_DBG=y', right)
-        self.assertIn('CONFIG_SPI_THREE_WIRE_GPIO_LOG_LEVEL_DBG=y', right)
+        self.assertIn('CONFIG_ZMK_CDC_ACM_BOOTLOADER_TRIGGER=y', conf)
+        for side in ('left', 'right'):
+            cfg = (ROOT / f'boards/shields/GeaconEquinox/geacon_equinox_{side}.conf').read_text()
+            self.assertNotRegex(cfg, r'CONFIG_EQUINOX_.*DIAGNOSTICS=y|LOG_LEVEL_DBG=y')
 
     def test_pat_reference_driver_and_read_only_diagnostics(self):
         shield = ROOT / 'boards/shields/GeaconEquinox'
