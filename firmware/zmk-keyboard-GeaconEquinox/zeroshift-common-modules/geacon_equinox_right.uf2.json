@@ -1,10 +1,10 @@
 {
   "artifact": {
     "name": "geacon_equinox_right.uf2",
-    "sha256": "3942ebc41fd28ece3c199ab8d6e0d3a981cdb0a1d149333110df8b14a3a3ef6e"
+    "sha256": "12b365514ec2720ba6bcb8b52c716bdaab4df01a79bddd6670eb2e897e1b6ba4"
   },
   "generated": {
-    ".config": "244ac9a39e6153cd1497bdb9978a624f678abe0b3d7df5c1f305b55df50eaa0b",
+    ".config": "da4377cc1fe8851c5d420f85065c5983e2198909a750028357097053c777df25",
     "zephyr.dts": "254a0c03b834528bbd2d20b692d9ed3f5288c2d8e013bb038553dbb15123341f"
   },
   "inputs": {
@@ -461,7 +461,7 @@
       }
     },
     "source": {
-      "commit": "5084bd2dce55009a8c20e426a29b4795c8f9de14",
+      "commit": "afbb63ff411cc24387941490ee7d657f5c15c9a3",
       "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "dirty": false,
       "untracked": {}
@@ -473,12 +473,12 @@
       "untracked": {}
     }
   },
-  "run_id": "47658951504",
+  "run_id": "48726237907",
   "schema": 1,
   "target": {
     "artifact-name": "geacon_equinox_right",
     "board": "xiao_ble//zmk",
     "shield": "geacon_equinox_right",
-    "snippet": "equinox-us equinox-right-offset zmk-usb-logging equinox-cdc"
+    "snippet": "equinox-us equinox-right-offset zmk-usb-logging equinox-cdc scan-guard"
   }
 }
