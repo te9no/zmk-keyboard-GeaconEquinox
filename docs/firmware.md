@@ -211,6 +211,19 @@ USBドライバ自身のログは、USB経由の再帰ログを避けるため�
 ログ：`.zmk-workspace/profiles/geacon-equinox/logs/build-parallel-20261002-045203/`。
 その後、左右ともCDCでセンサー診断ログを受信できることを確認しました。
 
+### キー位置ストリーム（2026-12-19）
+
+左Centralに `cormoran/zmk-feature-input-stream`（`aeb015908a42a7615ccdccc7feb3a10d23132a71`）を追加しています。
+Studio RPCのカスタムサブシステム `zmk__input_stream` として、キーの押下／解放をキー位置で通知します。
+DYA Studioのライブ表示と、キーテスター（zmk-key-tester）の配列自動認識・キー位置判定が利用します。
+
+- 右Peripheralのキーも左Central経由で通知されるため、設定は左のみです。
+- 通知キューは既定の8から32へ拡張しています（同時押しやロールオーバーでの取りこぼし対策）。
+- サブシステムはStudioのsecured扱いですが、既存のロック無効設定によりアンロック操作は不要です。
+- 2026-12-18、左USに書き込み、既存サブシステム（ZeroShift含む）が残ることと、
+  USBのStudio RPCでの有効化応答、BLEのStudio RPCでの配列取得とストリーム開始を確認しました。
+  キー位置通知そのものの目視確認と、JIS実機確認は保留です。
+
 ## LEDの動作
 
 SparAkashaAnantaのLED構成を参照し、左右各4灯のWS2812とXIAO内蔵RGBを有効にしています。

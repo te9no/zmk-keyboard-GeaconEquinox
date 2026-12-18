@@ -51,6 +51,10 @@ manifest:
       remote: cormoran
       revision: decf628d7ce5ed95b520c650824c28ea9de649c1
       path: modules/zmk-module-runtime-input-processor
+    - name: zmk-feature-input-stream
+      remote: cormoran
+      revision: aeb015908a42a7615ccdccc7feb3a10d23132a71
+      path: modules/zmk-feature-input-stream
     - name: zmk-driver-hires-dial
       url: https://github.com/sekigon-gonnoc/zmk-driver-hires-dial
       revision: 353a21964a2f6df1de128ca6e71ec63518729ab7

@@ -160,6 +160,20 @@ class EquinoxConfigTest(unittest.TestCase):
             keymap = (ROOT / f'config/GeaconEquinox_{layout}.keymap').read_text()
             self.assertIn('&lt 3 UP', keymap)
 
+    def test_input_stream_reports_key_positions_from_central(self):
+        shield = ROOT / 'boards/shields/GeaconEquinox'
+        left = (shield / 'geacon_equinox_left.conf').read_text()
+        right = (shield / 'geacon_equinox_right.conf').read_text()
+        for option in ('INPUT_STREAM_FEATURE', 'INPUT_STREAM_FEATURE_STUDIO_RPC'):
+            self.assertIn(f'CONFIG_ZMK_{option}=y', left)
+            self.assertNotIn(f'CONFIG_ZMK_{option}', right)
+        # The module default of 8 drops events on rolls and chords.
+        queue = int(re.search(r'^CONFIG_ZMK_INPUT_STREAM_NOTIF_QUEUE_SIZE=(\d+)$', left, re.M).group(1))
+        self.assertGreaterEqual(queue, 32)
+        west = (ROOT / 'config/west.yml').read_text()
+        entry = re.search(r'- name: zmk-feature-input-stream\n\s+remote: cormoran\n\s+revision: ([0-9a-f]{40})\n', west)
+        self.assertIsNotNone(entry, 'zmk-feature-input-stream must be pinned to a commit')
+
     def test_first_fn_thumb_enter_tap_hold(self):
         dial = (ROOT / 'config/equinox_dial.dtsi').read_text()
         self.assertIn('flavor = "tap-preferred";', dial)
